@@ -1,16 +1,17 @@
 import React from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Copy, Edit3, MoreHorizontal, Trash2 } from 'lucide-react';
+import { ArrowRight, Copy, Edit3, MoreHorizontal, Trash2 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import type { Card, Profile } from '@/types/database';
+import type { Card, Column, Profile } from '@/types/database';
 import { PRIORITY_CONFIG } from '@/types/kanban';
 import { UserAvatar } from '../common/UserAvatar';
 import { DeadlineBadge } from './DeadlineBadge';
@@ -18,18 +19,22 @@ import { DeadlineBadge } from './DeadlineBadge';
 interface KanbanCardProps {
   card: Card;
   assignee?: Profile | null;
+  columns?: Column[];
   onSelect: (card: Card) => void;
   onDuplicate: (card: Card) => void;
   onDelete: (card: Card) => void;
+  onMoveToColumn?: (card: Card, targetColumnId: string) => void;
   isOverlay?: boolean;
 }
 
 export const KanbanCard = React.memo(function KanbanCard({
   card,
   assignee,
+  columns,
   onSelect,
   onDuplicate,
   onDelete,
+  onMoveToColumn,
   isOverlay = false,
 }: KanbanCardProps) {
   const {
@@ -51,6 +56,7 @@ export const KanbanCard = React.memo(function KanbanCard({
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
+    WebkitTouchCallout: 'none',
   };
 
   const priorityCfg = PRIORITY_CONFIG[card.priority];
@@ -68,7 +74,7 @@ export const KanbanCard = React.memo(function KanbanCard({
         'group relative rounded-xl border p-3.5 text-left transition-all duration-150 select-none cursor-grab active:cursor-grabbing',
         'bg-card/85 dark:bg-white/[0.045] backdrop-blur-md border-border/70 dark:border-white/[0.08]',
         'hover:border-primary/40 hover:bg-card dark:hover:bg-white/[0.07] hover:shadow-lg hover:shadow-black/10',
-        isDragging && 'opacity-35 ring-2 ring-primary/40',
+        isDragging && 'opacity-35 ring-2 ring-primary/40 touch-none',
         isOverlay &&
           'rotate-[1.5deg] scale-[1.03] shadow-2xl shadow-black/40 border-primary/50 bg-card/95 backdrop-blur-xl cursor-grabbing'
       )}
@@ -91,18 +97,19 @@ export const KanbanCard = React.memo(function KanbanCard({
           <div
             onClick={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}
+            onTouchStart={(e) => e.stopPropagation()}
           >
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="opacity-0 group-hover:opacity-100 focus:opacity-100 rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-accent transition-all"
+                  className="opacity-75 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-accent transition-all"
                   aria-label="Card options"
                 >
                   <MoreHorizontal className="h-3.5 w-3.5" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-40">
+              <DropdownMenuContent align="end" className="w-44">
                 <DropdownMenuItem onClick={() => onSelect(card)}>
                   <Edit3 className="h-3.5 w-3.5" />
                   Edit card
@@ -111,6 +118,23 @@ export const KanbanCard = React.memo(function KanbanCard({
                   <Copy className="h-3.5 w-3.5" />
                   Duplicate
                 </DropdownMenuItem>
+                {columns && onMoveToColumn && columns.some((c) => c.id !== card.column_id) && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuLabel className="text-[11px]">Move to</DropdownMenuLabel>
+                    {columns
+                      .filter((c) => c.id !== card.column_id)
+                      .map((col) => (
+                        <DropdownMenuItem
+                          key={col.id}
+                          onClick={() => onMoveToColumn(card, col.id)}
+                        >
+                          <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+                          <span className="truncate">{col.title}</span>
+                        </DropdownMenuItem>
+                      ))}
+                  </>
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() => onDelete(card)}

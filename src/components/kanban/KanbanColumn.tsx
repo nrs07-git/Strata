@@ -38,6 +38,7 @@ import { WIPIndicator } from './WIPIndicator';
 
 interface KanbanColumnProps {
   column: Column;
+  columns?: Column[];
   cards: Card[];
   totalCardCount: number;
   profilesById: Record<string, Profile>;
@@ -48,6 +49,7 @@ interface KanbanColumnProps {
   onSelectCard: (card: Card) => void;
   onDuplicateCard: (card: Card) => void;
   onDeleteCard: (card: Card) => void;
+  onQuickMoveCard?: (card: Card, targetColumnId: string) => void;
   onRenameColumn: (columnId: string, title: string) => Promise<void>;
   onOpenSettings: (column: Column) => void;
   onMoveColumn: (columnId: string, targetIndex: number) => Promise<void>;
@@ -59,6 +61,7 @@ const VIRTUALIZATION_THRESHOLD = 50;
 
 export const KanbanColumn = React.memo(function KanbanColumn({
   column,
+  columns,
   cards,
   totalCardCount,
   profilesById,
@@ -69,6 +72,7 @@ export const KanbanColumn = React.memo(function KanbanColumn({
   onSelectCard,
   onDuplicateCard,
   onDeleteCard,
+  onQuickMoveCard,
   onRenameColumn,
   onOpenSettings,
   onMoveColumn,
@@ -149,7 +153,7 @@ export const KanbanColumn = React.memo(function KanbanColumn({
                 type="button"
                 {...attributes}
                 {...listeners}
-                className="cursor-grab active:cursor-grabbing rounded p-0.5 text-muted-foreground/60 hover:text-foreground hover:bg-accent/60 transition-colors"
+                className="touch-none cursor-grab active:cursor-grabbing rounded p-0.5 text-muted-foreground/60 hover:text-foreground hover:bg-accent/60 transition-colors"
                 aria-label={`Reorder ${column.title} column`}
               >
                 <GripVertical className="h-4 w-4" />
@@ -309,9 +313,11 @@ export const KanbanColumn = React.memo(function KanbanColumn({
                       <KanbanCard
                         card={card}
                         assignee={card.assignee_id ? profilesById[card.assignee_id] : null}
+                        columns={columns}
                         onSelect={onSelectCard}
                         onDuplicate={onDuplicateCard}
                         onDelete={onDeleteCard}
+                        onMoveToColumn={onQuickMoveCard}
                       />
                     </div>
                   );
@@ -344,9 +350,11 @@ export const KanbanColumn = React.memo(function KanbanColumn({
                     key={card.id}
                     card={card}
                     assignee={card.assignee_id ? profilesById[card.assignee_id] : null}
+                    columns={columns}
                     onSelect={onSelectCard}
                     onDuplicate={onDuplicateCard}
                     onDelete={onDeleteCard}
+                    onMoveToColumn={onQuickMoveCard}
                   />
                 ))}
               </div>

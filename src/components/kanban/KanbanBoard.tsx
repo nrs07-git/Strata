@@ -4,7 +4,8 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -79,14 +80,28 @@ export function KanbanBoard({
   const now = useLiveNow();
 
   const sensors = useSensors(
-    useSensor(PointerSensor, {
+    useSensor(MouseSensor, {
       activationConstraint: {
         distance: 6,
+      },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: 180,
+        tolerance: 8,
       },
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     })
+  );
+
+  const handleQuickMoveCard = useCallback(
+    (card: Card, targetColumnId: string) => {
+      const targetCardsCount = cards.filter((c) => c.column_id === targetColumnId).length;
+      void onMoveCard(card.id, targetColumnId, targetCardsCount);
+    },
+    [cards, onMoveCard]
   );
 
   // Total unfiltered counts per column (for accurate WIP limits)
@@ -378,6 +393,10 @@ export function KanbanBoard({
       <DndContext
         sensors={sensors}
         collisionDetection={closestCorners}
+        autoScroll={{
+          threshold: { x: 0.2, y: 0.2 },
+          acceleration: 14,
+        }}
         onDragStart={handleDragStart}
         onDragOver={handleDragOver}
         onDragEnd={handleDragEnd}
@@ -389,6 +408,7 @@ export function KanbanBoard({
               <KanbanColumn
                 key={column.id}
                 column={column}
+                columns={columns}
                 cards={cardsByColumn[column.id] ?? []}
                 totalCardCount={totalCountsByColumn[column.id] ?? 0}
                 profilesById={profilesById}
@@ -399,6 +419,7 @@ export function KanbanBoard({
                 onSelectCard={onSelectCard}
                 onDuplicateCard={onDuplicateCard}
                 onDeleteCard={onDeleteCard}
+                onQuickMoveCard={handleQuickMoveCard}
                 onRenameColumn={onRenameColumn}
                 onOpenSettings={onOpenColumnSettings}
                 onMoveColumn={onMoveColumn}
