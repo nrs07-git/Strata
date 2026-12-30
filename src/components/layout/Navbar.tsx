@@ -226,13 +226,13 @@ export const Navbar = React.memo(function Navbar({
                 variant="ghost"
                 size="icon-sm"
                 onClick={toggleTheme}
-                className="hidden md:inline-flex h-8 w-8 shrink-0"
+                className="h-7 w-7 sm:h-8 sm:w-8 shrink-0"
                 aria-label="Toggle theme"
               >
                 {theme === 'dark' ? (
-                  <Sun className="h-4 w-4 text-amber-400" />
+                  <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" />
                 ) : (
-                  <Moon className="h-4 w-4 text-indigo-600" />
+                  <Moon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-indigo-600" />
                 )}
               </Button>
             </TooltipTrigger>
@@ -275,19 +275,6 @@ export const Navbar = React.memo(function Navbar({
                   <span className="rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
                     Open
                   </span>
-                )}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={toggleTheme} className="md:hidden">
-                {theme === 'dark' ? (
-                  <>
-                    <Sun className="h-3.5 w-3.5 text-amber-400" />
-                    Light Mode
-                  </>
-                ) : (
-                  <>
-                    <Moon className="h-3.5 w-3.5 text-indigo-600" />
-                    Dark Mode
-                  </>
                 )}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={onOpenMembersModal}>
