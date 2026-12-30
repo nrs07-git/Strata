@@ -87,8 +87,8 @@ export function KanbanBoard({
     }),
     useSensor(TouchSensor, {
       activationConstraint: {
-        delay: 180,
-        tolerance: 8,
+        delay: 150,
+        tolerance: 6,
       },
     }),
     useSensor(KeyboardSensor, {
@@ -209,7 +209,12 @@ export function KanbanBoard({
   }, []);
 
   const resolveDropTarget = useCallback(
-    (overId: string, overData: Record<string, unknown> | undefined, activeCardId: string) => {
+    (
+      overId: string,
+      overData: Record<string, unknown> | undefined,
+      activeCardId: string,
+      isBelowOverCenter: boolean
+    ) => {
       if (overData?.type === 'column') {
         const colId = overId;
         const colList = (cardsByColumn[colId] ?? []).filter((c) => c.id !== activeCardId);
@@ -223,11 +228,26 @@ export function KanbanBoard({
             ? dragPreview.targetColumnId
             : overCard.column_id;
 
-        const colList = (cardsByColumn[colId] ?? []).filter((c) => c.id !== activeCardId);
-        const idx = colList.findIndex((c) => c.id === overCard.id);
+        const currentList = cardsByColumn[colId] ?? [];
+        const activeIdxInCol = currentList.findIndex((c) => c.id === activeCardId);
+        const overIdxInCol = currentList.findIndex((c) => c.id === overCard.id);
+
+        if (activeIdxInCol !== -1 && overIdxInCol !== -1) {
+          // Moving within the same column (including live preview): use overIdxInCol directly
+          return {
+            targetColumnId: colId,
+            targetIndex: overIdxInCol,
+          };
+        }
+
+        const colListWithoutActive = currentList.filter((c) => c.id !== activeCardId);
+        const idx = colListWithoutActive.findIndex((c) => c.id === overCard.id);
+        const insertAt =
+          idx >= 0 ? (isBelowOverCenter ? idx + 1 : idx) : colListWithoutActive.length;
+
         return {
           targetColumnId: colId,
-          targetIndex: idx >= 0 ? idx : colList.length,
+          targetIndex: insertAt,
         };
       }
 
@@ -245,7 +265,13 @@ export function KanbanBoard({
       const overId = String(over.id);
       if (activeId === overId) return;
 
-      const target = resolveDropTarget(overId, over.data.current, activeId);
+      const translatedRect = active.rect.current.translated;
+      const isBelowOverCenter = Boolean(
+        translatedRect &&
+          translatedRect.top + translatedRect.height / 2 > over.rect.top + over.rect.height / 2
+      );
+
+      const target = resolveDropTarget(overId, over.data.current, activeId, isBelowOverCenter);
       if (!target) return;
 
       setDragPreview((prev) => {
@@ -297,13 +323,18 @@ export function KanbanBoard({
 
       if (activeType === 'card') {
         const activeCardId = String(active.id);
+        const translatedRect = active.rect.current.translated;
+        const isBelowOverCenter = Boolean(
+          translatedRect &&
+            translatedRect.top + translatedRect.height / 2 > over.rect.top + over.rect.height / 2
+        );
         const target =
           previewSnapshot && previewSnapshot.cardId === activeCardId
             ? {
                 targetColumnId: previewSnapshot.targetColumnId,
                 targetIndex: previewSnapshot.targetIndex,
               }
-            : resolveDropTarget(String(over.id), over.data.current, activeCardId);
+            : resolveDropTarget(String(over.id), over.data.current, activeCardId, isBelowOverCenter);
 
         if (!target) return;
 
@@ -402,7 +433,7 @@ export function KanbanBoard({
         onDragEnd={handleDragEnd}
         onDragCancel={handleDragCancel}
       >
-        <div className="flex-1 flex items-start gap-4 sm:gap-5 overflow-x-auto overflow-y-hidden p-4 sm:p-6 kanban-scroll">
+        <div className="flex-1 flex items-start gap-4 sm:gap-5 overflow-x-auto overflow-y-hidden overscroll-x-contain p-4 sm:p-6 kanban-scroll">
           <SortableContext items={columnIds} strategy={horizontalListSortingStrategy}>
             {columns.map((column, idx) => (
               <KanbanColumn
@@ -471,7 +502,7 @@ export function KanbanBoard({
           </div>
         </div>
 
-        <DragOverlay dropAnimation={{ duration: 180, easing: 'cubic-bezier(0.18, 0.67, 0.6, 1.22)' }}>
+        <DragOverlay dropAnimation={{ duration: 150, easing: 'ease-out' }}>
           {activeCard ? (
             <div className="w-[300px]">
               <KanbanCard

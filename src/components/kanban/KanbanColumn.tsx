@@ -135,8 +135,8 @@ export const KanbanColumn = React.memo(function KanbanColumn({
         ref={setNodeRef}
         style={style}
         className={cn(
-          'flex flex-col w-[310px] sm:w-[325px] shrink-0 max-h-full rounded-2xl border transition-all duration-200',
-          'bg-card/55 dark:bg-white/[0.03] backdrop-blur-xl',
+          'flex flex-col w-[300px] sm:w-[325px] shrink-0 max-h-full rounded-2xl border transition-[border-color,background-color,box-shadow] duration-200',
+          'bg-card/85 dark:bg-[#0f131d]/90',
           isOverWip
             ? 'border-rose-500/50 bg-rose-500/[0.08] dark:bg-rose-950/30 shadow-[0_0_28px_rgba(244,63,94,0.22)]'
             : 'border-border/70 dark:border-white/[0.08] shadow-lg shadow-black/5',

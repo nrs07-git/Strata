@@ -71,12 +71,12 @@ export const KanbanCard = React.memo(function KanbanCard({
         if (!isDragging) onSelect(card);
       }}
       className={cn(
-        'group relative rounded-xl border p-3.5 text-left transition-all duration-150 select-none cursor-grab active:cursor-grabbing',
-        'bg-card/85 dark:bg-white/[0.045] backdrop-blur-md border-border/70 dark:border-white/[0.08]',
-        'hover:border-primary/40 hover:bg-card dark:hover:bg-white/[0.07] hover:shadow-lg hover:shadow-black/10',
-        isDragging && 'opacity-35 ring-2 ring-primary/40 touch-none',
+        'group relative rounded-xl border p-3.5 text-left transition-[border-color,background-color,box-shadow] duration-150 select-none cursor-grab active:cursor-grabbing',
+        'bg-card dark:bg-[#141824] border-border/70 dark:border-white/[0.08]',
+        'hover:border-primary/40 hover:bg-accent/30 dark:hover:bg-[#1a2030] hover:shadow-lg hover:shadow-black/15',
+        isDragging && 'opacity-30 ring-2 ring-primary/40 touch-none',
         isOverlay &&
-          'rotate-[1.5deg] scale-[1.03] shadow-2xl shadow-black/40 border-primary/50 bg-card/95 backdrop-blur-xl cursor-grabbing'
+          'rotate-[1.5deg] scale-[1.03] shadow-2xl shadow-black/40 border-primary/50 bg-card dark:bg-[#181d2c] cursor-grabbing'
       )}
     >
       {/* Top Row: Priority + Quick Menu */}
