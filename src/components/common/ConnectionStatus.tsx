@@ -52,19 +52,21 @@ export const ConnectionStatus = React.memo(function ConnectionStatus({
           type="button"
           onClick={status !== 'connected' ? onReconnect : undefined}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all',
+            'relative inline-flex h-7 w-7 sm:h-8 sm:w-auto items-center justify-center sm:gap-1.5 rounded-lg sm:rounded-full border sm:px-2.5 sm:py-1 text-xs font-medium transition-all shrink-0',
             meta.badgeClass,
             status !== 'connected' && 'cursor-pointer hover:opacity-85'
           )}
           aria-label={`Realtime status: ${meta.label}`}
         >
-          <span className="relative flex h-2 w-2 items-center justify-center">
-            <span className={cn('h-2 w-2 rounded-full', meta.dotClass)} />
+          <span className="absolute top-1 right-1 sm:static flex h-1.5 w-1.5 sm:h-2 sm:w-2 items-center justify-center">
+            <span className={cn('h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full', meta.dotClass)} />
           </span>
           <span className="hidden sm:inline">{meta.label}</span>
-          {status === 'disconnected' && <WifiOff className="h-3 w-3 ml-0.5" />}
-          {status === 'reconnecting' && <RefreshCw className="h-3 w-3 animate-spin ml-0.5" />}
-          {status === 'connected' && <Wifi className="h-3 w-3 hidden md:inline opacity-75" />}
+          {status === 'disconnected' && <WifiOff className="h-3.5 w-3.5 sm:h-3 sm:w-3 sm:ml-0.5" />}
+          {status === 'reconnecting' && (
+            <RefreshCw className="h-3.5 w-3.5 sm:h-3 sm:w-3 animate-spin sm:ml-0.5" />
+          )}
+          {status === 'connected' && <Wifi className="h-3.5 w-3.5 sm:h-3 sm:w-3 opacity-85" />}
         </button>
       </TooltipTrigger>
       <TooltipContent>{meta.description}</TooltipContent>

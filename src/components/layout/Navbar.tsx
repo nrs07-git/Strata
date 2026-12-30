@@ -8,6 +8,7 @@ import {
   LogOut,
   Moon,
   Plus,
+  Search,
   Settings,
   Sun,
   User,
@@ -22,6 +23,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -88,12 +90,12 @@ export const Navbar = React.memo(function Navbar({
 
   return (
     <header className="sticky top-0 z-30 border-b border-border/70 bg-card/75 dark:bg-background/75 backdrop-blur-2xl">
-      <div className="flex h-14 items-center justify-between gap-2 px-3 sm:px-5">
+      <div className="flex h-14 items-center justify-between gap-1.5 sm:gap-2 px-2.5 sm:px-5">
         {/* Left: Logo + Workspace Selector + Board Selector */}
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-1 sm:gap-2 min-w-0 flex-1">
           <div className="flex items-center gap-2 shrink-0">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-500 text-white shadow-md shadow-indigo-500/25">
-              <Layers className="h-4 w-4" />
+            <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-500 text-white shadow-md shadow-indigo-500/25">
+              <Layers className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
             <span className="hidden xl:inline text-sm font-bold tracking-tight bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
               Strata
@@ -105,14 +107,18 @@ export const Navbar = React.memo(function Navbar({
           {/* Workspace Selector */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 gap-1.5 px-2 max-w-[140px] sm:max-w-[175px]">
-                <span className="truncate text-xs font-medium">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 sm:h-8 gap-1 sm:gap-1.5 px-1.5 sm:px-2 min-w-0 max-w-[66px] sm:max-w-[175px]"
+              >
+                <span className="truncate text-[11px] sm:text-xs font-medium">
                   {currentWorkspace?.name ?? 'Workspace'}
                 </span>
                 {pendingUserInvites.length > 0 && (
                   <span className="h-2 w-2 rounded-full bg-indigo-500 shrink-0" />
                 )}
-                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                <ChevronDown className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-muted-foreground shrink-0" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-64">
@@ -162,7 +168,7 @@ export const Navbar = React.memo(function Navbar({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <span className="text-muted-foreground/40">/</span>
+          <span className="hidden sm:inline text-muted-foreground/40">/</span>
 
           {/* Board Selector & Title */}
           <DropdownMenu>
@@ -170,13 +176,13 @@ export const Navbar = React.memo(function Navbar({
               <Button
                 variant="glass"
                 size="sm"
-                className="h-8 gap-1.5 px-2.5 max-w-[150px] sm:max-w-[210px]"
+                className="h-7 sm:h-8 gap-1 sm:gap-1.5 px-2 sm:px-2.5 min-w-0 max-w-[105px] sm:max-w-[210px]"
               >
                 <FolderKanban className="h-3.5 w-3.5 text-primary shrink-0" />
-                <span className="truncate text-xs font-semibold">
+                <span className="truncate text-[11px] sm:text-xs font-semibold">
                   {currentBoard?.title ?? 'Select Board'}
                 </span>
-                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                <ChevronDown className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-muted-foreground shrink-0" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-60">
@@ -207,12 +213,42 @@ export const Navbar = React.memo(function Navbar({
         </div>
 
         {/* Center/Right Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          {/* Desktop Search Bar */}
           <div className="hidden md:block w-52 lg:w-64">
             <SearchBar
               value={filters.search}
               onChange={(search) => onFiltersChange({ ...filters, search })}
             />
+          </div>
+
+          {/* Mobile Compact Search Icon Button */}
+          <div className="md:hidden">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="glass"
+                  size="sm"
+                  className={cn(
+                    'relative h-7 w-7 p-0 sm:h-8 sm:w-8',
+                    filters.search.trim() && 'border-primary/50 bg-primary/15 text-primary'
+                  )}
+                  aria-label="Search cards"
+                >
+                  <Search className="h-3.5 w-3.5" />
+                  {filters.search.trim() && (
+                    <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-primary" />
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-[calc(100vw-1.5rem)] max-w-sm p-3">
+                <SearchBar
+                  value={filters.search}
+                  onChange={(search) => onFiltersChange({ ...filters, search })}
+                  autoFocus
+                />
+              </PopoverContent>
+            </Popover>
           </div>
 
           <FilterMenu
@@ -230,7 +266,7 @@ export const Navbar = React.memo(function Navbar({
                 variant={activityOpen ? 'default' : 'glass'}
                 size="sm"
                 onClick={onToggleActivity}
-                className="h-8 gap-1.5 px-2.5 text-xs"
+                className="h-7 w-7 p-0 sm:h-8 sm:w-8 lg:w-auto lg:gap-1.5 lg:px-2.5 text-xs shrink-0"
                 aria-label="Toggle activity history"
               >
                 <Activity className="h-3.5 w-3.5" />
@@ -246,13 +282,13 @@ export const Navbar = React.memo(function Navbar({
                 variant="ghost"
                 size="icon-sm"
                 onClick={toggleTheme}
-                className="h-8 w-8"
+                className="h-7 w-7 sm:h-8 sm:w-8 shrink-0"
                 aria-label="Toggle theme"
               >
                 {theme === 'dark' ? (
-                  <Sun className="h-4 w-4 text-amber-400" />
+                  <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" />
                 ) : (
-                  <Moon className="h-4 w-4 text-indigo-600" />
+                  <Moon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-indigo-600" />
                 )}
               </Button>
             </TooltipTrigger>
@@ -307,14 +343,6 @@ export const Navbar = React.memo(function Navbar({
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
-      </div>
-
-      {/* Mobile Search Row */}
-      <div className="px-3 pb-2.5 md:hidden">
-        <SearchBar
-          value={filters.search}
-          onChange={(search) => onFiltersChange({ ...filters, search })}
-        />
       </div>
     </header>
   );

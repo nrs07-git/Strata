@@ -77,14 +77,15 @@ export const FilterMenu = React.memo(function FilterMenu({
           variant="glass"
           size="sm"
           className={cn(
-            'h-8 gap-1.5 px-2.5 text-xs',
+            'relative h-7 w-7 p-0 sm:h-8 sm:w-auto sm:gap-1.5 sm:px-2.5 text-xs shrink-0',
             activeCount > 0 && 'border-primary/50 bg-primary/15 text-primary'
           )}
+          aria-label="Filter cards"
         >
           <Filter className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Filter</span>
           {activeCount > 0 && (
-            <span className="ml-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+            <span className="absolute -top-1 -right-1 sm:static sm:ml-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
               {activeCount}
             </span>
           )}

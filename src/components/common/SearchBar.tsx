@@ -7,12 +7,14 @@ interface SearchBarProps {
   value: string;
   onChange: (value: string) => void;
   className?: string;
+  autoFocus?: boolean;
 }
 
 export const SearchBar = React.memo(function SearchBar({
   value,
   onChange,
   className,
+  autoFocus = false,
 }: SearchBarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -40,6 +42,7 @@ export const SearchBar = React.memo(function SearchBar({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder="Search cards..."
+        autoFocus={autoFocus}
         className="h-8 w-full pl-8 pr-12 text-xs bg-background/50 border-white/10 focus-visible:ring-1"
       />
       {value ? (
