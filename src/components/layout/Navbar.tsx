@@ -8,7 +8,6 @@ import {
   LogOut,
   Moon,
   Plus,
-  Search,
   Settings,
   Sun,
   User,
@@ -23,7 +22,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -36,7 +34,6 @@ import type {
 } from '@/types/database';
 import type { BoardFilters, RealtimeConnectionStatus } from '@/types/kanban';
 import { ConnectionStatus } from '../common/ConnectionStatus';
-import { FilterMenu } from '../common/FilterMenu';
 import { SearchBar } from '../common/SearchBar';
 import { UserAvatar } from '../common/UserAvatar';
 
@@ -213,47 +210,10 @@ export const Navbar = React.memo(function Navbar({
         </div>
 
         {/* Center/Right Controls */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          {/* Desktop Search Bar */}
-          <div className="hidden md:block w-52 lg:w-64">
-            <SearchBar
-              value={filters.search}
-              onChange={(search) => onFiltersChange({ ...filters, search })}
-            />
-          </div>
-
-          {/* Mobile Compact Search Icon Button */}
-          <div className="md:hidden">
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="glass"
-                  size="sm"
-                  className={cn(
-                    'relative h-7 w-7 p-0 sm:h-8 sm:w-8',
-                    filters.search.trim() && 'border-primary/50 bg-primary/15 text-primary'
-                  )}
-                  aria-label="Search cards"
-                >
-                  <Search className="h-3.5 w-3.5" />
-                  {filters.search.trim() && (
-                    <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-primary" />
-                  )}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent align="end" className="w-[calc(100vw-1.5rem)] max-w-sm p-3">
-                <SearchBar
-                  value={filters.search}
-                  onChange={(search) => onFiltersChange({ ...filters, search })}
-                  autoFocus
-                />
-              </PopoverContent>
-            </Popover>
-          </div>
-
-          <FilterMenu
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <SearchBar
             filters={filters}
-            onChange={onFiltersChange}
+            onFiltersChange={onFiltersChange}
             members={members}
             labelPresets={currentBoard?.label_presets ?? []}
           />
@@ -263,32 +223,16 @@ export const Navbar = React.memo(function Navbar({
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
-                variant={activityOpen ? 'default' : 'glass'}
-                size="sm"
-                onClick={onToggleActivity}
-                className="h-7 w-7 p-0 sm:h-8 sm:w-8 lg:w-auto lg:gap-1.5 lg:px-2.5 text-xs shrink-0"
-                aria-label="Toggle activity history"
-              >
-                <Activity className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline">Activity</span>
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Toggle activity history drawer</TooltipContent>
-          </Tooltip>
-
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
                 variant="ghost"
                 size="icon-sm"
                 onClick={toggleTheme}
-                className="h-7 w-7 sm:h-8 sm:w-8 shrink-0"
+                className="hidden md:inline-flex h-8 w-8 shrink-0"
                 aria-label="Toggle theme"
               >
                 {theme === 'dark' ? (
-                  <Sun className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" />
+                  <Sun className="h-4 w-4 text-amber-400" />
                 ) : (
-                  <Moon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-indigo-600" />
+                  <Moon className="h-4 w-4 text-indigo-600" />
                 )}
               </Button>
             </TooltipTrigger>
@@ -321,6 +265,30 @@ export const Navbar = React.memo(function Navbar({
               <DropdownMenuItem onClick={onOpenProfileModal}>
                 <User className="h-3.5 w-3.5" />
                 Profile Settings
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={onToggleActivity} className="justify-between">
+                <span className="inline-flex items-center gap-2">
+                  <Activity className="h-3.5 w-3.5" />
+                  Activity History
+                </span>
+                {activityOpen && (
+                  <span className="rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                    Open
+                  </span>
+                )}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={toggleTheme} className="md:hidden">
+                {theme === 'dark' ? (
+                  <>
+                    <Sun className="h-3.5 w-3.5 text-amber-400" />
+                    Light Mode
+                  </>
+                ) : (
+                  <>
+                    <Moon className="h-3.5 w-3.5 text-indigo-600" />
+                    Dark Mode
+                  </>
+                )}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={onOpenMembersModal}>
                 <Users className="h-3.5 w-3.5" />

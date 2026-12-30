@@ -13,7 +13,7 @@ import {
 } from '@/types/kanban';
 import { UserAvatar } from './UserAvatar';
 
-interface FilterMenuProps {
+export interface FilterPanelProps {
   filters: BoardFilters;
   onChange: (next: BoardFilters) => void;
   members: WorkspaceMember[];
@@ -28,17 +28,22 @@ const DUE_DATE_OPTIONS: { value: DueDateFilter; label: string }[] = [
   { value: 'no_date', label: 'No due date' },
 ];
 
-export const FilterMenu = React.memo(function FilterMenu({
+export function getActiveFilterCount(filters: BoardFilters): number {
+  return (
+    filters.priorities.length +
+    filters.assigneeIds.length +
+    filters.labelIds.length +
+    (filters.dueDate !== 'all' ? 1 : 0)
+  );
+}
+
+export const FilterPanel = React.memo(function FilterPanel({
   filters,
   onChange,
   members,
   labelPresets,
-}: FilterMenuProps) {
-  const activeCount =
-    filters.priorities.length +
-    filters.assigneeIds.length +
-    filters.labelIds.length +
-    (filters.dueDate !== 'all' ? 1 : 0);
+}: FilterPanelProps) {
+  const activeCount = getActiveFilterCount(filters);
 
   const togglePriority = (p: Priority) => {
     const exists = filters.priorities.includes(p);
@@ -71,6 +76,169 @@ export const FilterMenu = React.memo(function FilterMenu({
   };
 
   return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Filter Results
+        </h4>
+        {activeCount > 0 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-xs text-muted-foreground"
+            onClick={() => onChange({ ...DEFAULT_FILTERS, search: filters.search })}
+          >
+            <RotateCcw className="h-3 w-3 mr-1" />
+            Reset
+          </Button>
+        )}
+      </div>
+
+      {/* Priority */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <AlertCircle className="h-3.5 w-3.5" />
+          Priority
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {(['urgent', 'high', 'medium', 'low'] as Priority[]).map((p) => {
+            const cfg = PRIORITY_CONFIG[p];
+            const active = filters.priorities.includes(p);
+            return (
+              <button
+                key={p}
+                type="button"
+                onClick={() => togglePriority(p)}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all',
+                  active
+                    ? `${cfg.bg} ${cfg.border} ${cfg.color}`
+                    : 'border-border/60 bg-background/40 text-muted-foreground hover:bg-accent'
+                )}
+              >
+                <span className={cn('h-1.5 w-1.5 rounded-full', cfg.dot)} />
+                {cfg.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <Separator />
+
+      {/* Due Date */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <Calendar className="h-3.5 w-3.5" />
+          Due Date
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          {DUE_DATE_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              onClick={() => onChange({ ...filters, dueDate: opt.value })}
+              className={cn(
+                'rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-all',
+                filters.dueDate === opt.value
+                  ? 'border-primary/50 bg-primary/15 text-primary'
+                  : 'border-border/60 bg-background/40 text-muted-foreground hover:bg-accent'
+              )}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <Separator />
+
+      {/* Assignee */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <User className="h-3.5 w-3.5" />
+          Assignee
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => toggleAssignee('unassigned')}
+            className={cn(
+              'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all',
+              filters.assigneeIds.includes('unassigned')
+                ? 'border-primary/50 bg-primary/15 text-primary'
+                : 'border-border/60 bg-background/40 text-muted-foreground hover:bg-accent'
+            )}
+          >
+            Unassigned
+          </button>
+          {members.map((m) => {
+            const active = filters.assigneeIds.includes(m.user_id);
+            return (
+              <button
+                key={m.user_id}
+                type="button"
+                onClick={() => toggleAssignee(m.user_id)}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-medium transition-all',
+                  active
+                    ? 'border-primary/50 bg-primary/15 text-primary'
+                    : 'border-border/60 bg-background/40 text-muted-foreground hover:bg-accent'
+                )}
+              >
+                <UserAvatar profile={m.profile} size="xs" />
+                <span className="max-w-[90px] truncate">
+                  {m.profile?.username || m.profile?.email || 'Member'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {labelPresets.length > 0 && (
+        <>
+          <Separator />
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+              <Tag className="h-3.5 w-3.5" />
+              Labels
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {labelPresets.map((lbl) => {
+                const active = filters.labelIds.includes(lbl.id);
+                return (
+                  <button
+                    key={lbl.id}
+                    type="button"
+                    onClick={() => toggleLabel(lbl.id)}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all',
+                      active
+                        ? 'border-primary/60 bg-primary/15 text-foreground'
+                        : 'border-border/60 bg-background/40 text-muted-foreground hover:bg-accent'
+                    )}
+                  >
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: lbl.color }}
+                    />
+                    {lbl.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+});
+
+export const FilterMenu = React.memo(function FilterMenu(props: FilterPanelProps) {
+  const activeCount = getActiveFilterCount(props.filters);
+
+  return (
     <Popover>
       <PopoverTrigger asChild>
         <Button
@@ -91,159 +259,8 @@ export const FilterMenu = React.memo(function FilterMenu({
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-4 space-y-4 max-h-[80vh] overflow-y-auto kanban-scroll">
-        <div className="flex items-center justify-between">
-          <h4 className="text-sm font-semibold">Filter Cards</h4>
-          {activeCount > 0 && (
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 px-2 text-xs text-muted-foreground"
-              onClick={() => onChange({ ...DEFAULT_FILTERS, search: filters.search })}
-            >
-              <RotateCcw className="h-3 w-3 mr-1" />
-              Reset
-            </Button>
-          )}
-        </div>
-
-        {/* Priority */}
-        <div className="space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <AlertCircle className="h-3.5 w-3.5" />
-            Priority
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {(['urgent', 'high', 'medium', 'low'] as Priority[]).map((p) => {
-              const cfg = PRIORITY_CONFIG[p];
-              const active = filters.priorities.includes(p);
-              return (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => togglePriority(p)}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all',
-                    active
-                      ? `${cfg.bg} ${cfg.border} ${cfg.color}`
-                      : 'border-border/60 bg-background/40 text-muted-foreground hover:bg-accent'
-                  )}
-                >
-                  <span className={cn('h-1.5 w-1.5 rounded-full', cfg.dot)} />
-                  {cfg.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <Separator />
-
-        {/* Due Date */}
-        <div className="space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <Calendar className="h-3.5 w-3.5" />
-            Due Date
-          </div>
-          <div className="grid grid-cols-2 gap-1.5">
-            {DUE_DATE_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => onChange({ ...filters, dueDate: opt.value })}
-                className={cn(
-                  'rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-all',
-                  filters.dueDate === opt.value
-                    ? 'border-primary/50 bg-primary/15 text-primary'
-                    : 'border-border/60 bg-background/40 text-muted-foreground hover:bg-accent'
-                )}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <Separator />
-
-        {/* Assignee */}
-        <div className="space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <User className="h-3.5 w-3.5" />
-            Assignee
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            <button
-              type="button"
-              onClick={() => toggleAssignee('unassigned')}
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all',
-                filters.assigneeIds.includes('unassigned')
-                  ? 'border-primary/50 bg-primary/15 text-primary'
-                  : 'border-border/60 bg-background/40 text-muted-foreground hover:bg-accent'
-              )}
-            >
-              Unassigned
-            </button>
-            {members.map((m) => {
-              const active = filters.assigneeIds.includes(m.user_id);
-              return (
-                <button
-                  key={m.user_id}
-                  type="button"
-                  onClick={() => toggleAssignee(m.user_id)}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs font-medium transition-all',
-                    active
-                      ? 'border-primary/50 bg-primary/15 text-primary'
-                      : 'border-border/60 bg-background/40 text-muted-foreground hover:bg-accent'
-                  )}
-                >
-                  <UserAvatar profile={m.profile} size="xs" />
-                  <span className="max-w-[90px] truncate">
-                    {m.profile?.username || m.profile?.email || 'Member'}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {labelPresets.length > 0 && (
-          <>
-            <Separator />
-            <div className="space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <Tag className="h-3.5 w-3.5" />
-                Labels
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {labelPresets.map((lbl) => {
-                  const active = filters.labelIds.includes(lbl.id);
-                  return (
-                    <button
-                      key={lbl.id}
-                      type="button"
-                      onClick={() => toggleLabel(lbl.id)}
-                      className={cn(
-                        'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-all',
-                        active
-                          ? 'border-primary/60 bg-primary/15 text-foreground'
-                          : 'border-border/60 bg-background/40 text-muted-foreground hover:bg-accent'
-                      )}
-                    >
-                      <span
-                        className="h-2 w-2 rounded-full"
-                        style={{ backgroundColor: lbl.color }}
-                      />
-                      {lbl.name}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </>
-        )}
+      <PopoverContent className="w-80 p-4 max-h-[80vh] overflow-y-auto kanban-scroll">
+        <FilterPanel {...props} />
       </PopoverContent>
     </Popover>
   );
