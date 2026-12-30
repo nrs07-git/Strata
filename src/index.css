@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 220 25% 97%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 239 84% 67%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 18% 92%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 220 18% 93%;
+    --muted-foreground: 215 16% 45%;
+    --accent: 220 18% 92%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 16% 87%;
+    --input: 220 16% 87%;
+    --ring: 239 84% 67%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 224 32% 7%;
+    --foreground: 210 40% 98%;
+    --card: 224 28% 10%;
+    --card-foreground: 210 40% 98%;
+    --popover: 224 30% 11%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 239 84% 67%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 224 24% 15%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 224 24% 14%;
+    --muted-foreground: 215 20% 64%;
+    --accent: 224 24% 16%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 224 22% 17%;
+    --input: 224 22% 18%;
+    --ring: 239 84% 67%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-card/75 backdrop-blur-xl border border-white/10 shadow-xl;
+  }
+
+  .light .glass-panel,
+  :root:not(.dark) .glass-panel {
+    @apply bg-white/80 backdrop-blur-xl border border-slate-200/80 shadow-lg;
+  }
+
+  .glass-surface {
+    @apply bg-white/[0.03] backdrop-blur-md border border-white/[0.08];
+  }
+
+  :root:not(.dark) .glass-surface {
+    @apply bg-white/75 backdrop-blur-md border border-slate-200/80;
+  }
+
+  .board-mesh-bg {
+    background-image:
+      radial-gradient(at 15% 15%, rgba(99, 102, 241, 0.14) 0px, transparent 50%),
+      radial-gradient(at 85% 20%, rgba(168, 85, 247, 0.10) 0px, transparent 48%),
+      radial-gradient(at 50% 90%, rgba(14, 165, 233, 0.08) 0px, transparent 50%);
+  }
+
+  :root:not(.dark) .board-mesh-bg {
+    background-image:
+      radial-gradient(at 15% 15%, rgba(99, 102, 241, 0.09) 0px, transparent 55%),
+      radial-gradient(at 85% 20%, rgba(168, 85, 247, 0.07) 0px, transparent 50%),
+      radial-gradient(at 50% 90%, rgba(14, 165, 233, 0.06) 0px, transparent 55%);
+  }
+
+  /* Custom slim scrollbars */
+  .kanban-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 8px;
+  }
+
+  .kanban-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .kanban-scroll::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground/20 rounded-full;
+  }
+
+  .kanban-scroll::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/35;
+  }
+}
